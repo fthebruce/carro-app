@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Carro</title>
+<meta name="theme-color" content="#334960" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1b2633" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Carro">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{
+  color-scheme:light dark;
+  --bg:#f3f5f8;--card:#ffffff;--txt:#1f2937;--muted:#5b6474;--line:#e3e7ec;--line-forte:#cbd2db;
+  --navy:#334960;--on-navy:#ffffff;--on-navy-2:#d5dde7;
+  --laranja:#c2410c;--on-laranja:#ffffff;--acc:#c2410c;
+  --pos:#1b7a34;--neg:#b42318;
+  --verde:#1b7a34;--on-verde:#ffffff;--coral:#b42318;--on-coral:#ffffff;
+  --eu:#ffe680;--on-eu:#3d3000;--eu-borda:#e8c840;--pai:#b6e3a8;--on-pai:#173d12;--pai-borda:#86c472;
+  --btn:#334960;--on-btn:#ffffff;
+  --seg:#e7ebf0;--seg-on:#ffffff;--input:#ffffff;--err-bg:#fdecea;
+  --warn-bg:#fff8e1;--on-warn:#5c4300;--warn-borda:#f0c36d;
+  --tag:#eef1f5;--on-tag:#334960;--trilho:#e7ebf0;--barra:#334960;
+  --sombra:0 1px 2px rgba(16,24,40,.08);--veu:rgba(16,24,40,.45);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0f141a;--card:#18202a;--txt:#e6ebf1;--muted:#9aa6b5;--line:#2a3440;--line-forte:#3a4655;
+    --navy:#1b2633;--on-navy:#e6ebf1;--on-navy-2:#a9b6c6;
+    --laranja:#f08a4b;--on-laranja:#1a0c03;--acc:#ff9b5e;
+    --pos:#6fd08a;--neg:#ff8a80;
+    --verde:#5cc47a;--on-verde:#06210f;--coral:#ff7f73;--on-coral:#2a0503;
+    --eu:#e3c34d;--on-eu:#221a00;--eu-borda:#f2d872;--pai:#7cc58b;--on-pai:#0b2611;--pai-borda:#a3dcae;
+    --btn:#8fb4dc;--on-btn:#0d1824;
+    --seg:#232d39;--seg-on:#344354;--input:#10161d;--err-bg:#3a1d1d;
+    --warn-bg:#3a3112;--on-warn:#ffe3a3;--warn-borda:#6b5a1f;
+    --tag:#253140;--on-tag:#c9d6e6;--trilho:#2a3440;--barra:#8fb4dc;
+    --sombra:none;--veu:rgba(0,0,0,.6);
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--txt)}
+body{font-family:-apple-system,Roboto,"Segoe UI",Arial,sans-serif;font-size:15px;-webkit-text-size-adjust:100%;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+button,input,select,.cal .d,svg.graf{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer;min-height:44px}
+[hidden]{display:none!important}
+
+header{background:var(--navy);color:var(--on-navy);padding:calc(8px + env(safe-area-inset-top)) 12px 0;position:sticky;top:0;z-index:5}
+.topo{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header h1{margin:0;font-size:16px;font-weight:600}
+#sync{font-size:12px;color:var(--on-navy-2)}
+.mes{display:flex;align-items:center;justify-content:space-between;margin-top:4px}
+.mes button{background:transparent;border:0;color:var(--on-navy);width:48px;font-size:22px;border-radius:10px}
+.mes button:disabled{opacity:.35}
+.mes span{font-size:18px;font-weight:700;text-transform:capitalize}
+nav{display:flex;background:var(--card);margin:6px -12px 0;border-bottom:1px solid var(--line)}
+nav button{flex:1;border:0;background:none;padding:6px 0 5px;font-size:12px;color:var(--muted);border-bottom:3px solid transparent;min-height:52px}
+nav button b{display:block;font-size:17px;line-height:1.2}
+nav button.on{color:var(--acc);font-weight:700;border-bottom-color:var(--acc)}
+
+main{padding:12px;max-width:640px;margin:0 auto}
+.view{display:none}.view.on{display:block}
+.card{background:var(--card);border-radius:12px;padding:14px;margin-bottom:12px;box-shadow:var(--sombra);border:1px solid var(--line)}
+.hero{border:0}
+.hero.laranja{background:var(--laranja);color:var(--on-laranja)}
+.hero.verde{background:var(--verde);color:var(--on-verde)}
+.hero.coral{background:var(--coral);color:var(--on-coral)}
+.hero .lbl,.hero small{color:inherit;opacity:1}
+.big{font-size:28px;font-weight:800;margin:4px 0}
+.lbl{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.grid2 .card{margin:0}
+.grid2+.card,.grid2+h2{margin-top:12px}
+.val{font-size:19px;font-weight:700;margin-top:4px}.sub{font-size:12px;color:var(--muted);margin-top:2px}
+.neg{color:var(--neg)}.pos{color:var(--pos)}
+h2{font-size:14px;margin:0 0 8px;color:var(--txt)}
+.bar{margin:10px 0}.bar .t{display:flex;justify-content:space-between;font-size:13px;gap:8px}
+.bar .tr{height:8px;background:var(--trilho);border-radius:4px;margin-top:4px;overflow:hidden}
+.bar .fl{height:100%;background:var(--barra);border-radius:4px}.bar .fl.over{background:var(--neg)}
+.warn{background:var(--warn-bg);color:var(--on-warn);border-color:var(--warn-borda);font-size:13px}
+
+label{display:block;font-size:13px;font-weight:600;margin:12px 0 4px}
+input,select{width:100%;min-height:46px;padding:10px;border:1px solid var(--line-forte);border-radius:8px;font-size:16px;background:var(--input);color:var(--txt)}
+input:focus,select:focus{outline:2px solid var(--btn);outline-offset:1px}
+.row{display:flex;gap:10px}.row>div{flex:1;min-width:0}
+input[type=date],input[type=month]{min-width:0;max-width:100%}
+.seg{display:flex;background:var(--seg);border-radius:10px;padding:3px}
+.seg button{flex:1;border:0;background:none;border-radius:8px;font-size:15px;color:var(--txt)}
+.seg button.on{background:var(--seg-on);font-weight:700;box-shadow:var(--sombra)}
+.btn{display:block;width:100%;margin-top:16px;padding:12px;background:var(--btn);color:var(--on-btn);border:0;border-radius:10px;font-size:16px;font-weight:700;min-height:50px}
+.btn2{display:block;width:100%;margin-top:8px;background:transparent;color:var(--txt);border:1px solid var(--line-forte);border-radius:10px;font-size:15px}
+.req{color:var(--neg)}.hint{font-size:12px;color:var(--muted);margin:8px 0 0}
+input.err,select.err{border-color:var(--neg);background:var(--err-bg)}
+.msg{margin-top:10px;font-size:14px;text-align:center;color:var(--neg)}
+
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.cal .h{text-align:center;font-size:12px;font-weight:700;color:var(--muted);padding:4px 0}
+.cal .d{aspect-ratio:1;min-height:44px;border-radius:10px;background:var(--card);border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:15px;user-select:none;color:var(--txt)}
+.cal .d small{font-size:11px;font-weight:800;height:13px}
+.cal .d.we{background:var(--seg)}
+.cal .d.E{background:var(--eu);color:var(--on-eu);border-color:var(--eu-borda)}
+.cal .d.P{background:var(--pai);color:var(--on-pai);border-color:var(--pai-borda)}
+.cal .d.x{visibility:hidden}
+.leg{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--muted);margin-top:10px;justify-content:center}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:4px}
+
+.it{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.it:last-child{border:0}
+.it .d1{font-size:14px}.it .d2{font-size:12px;color:var(--muted)}.it .v{font-weight:700;white-space:nowrap}
+.it.pend{opacity:.75}
+.tag{display:inline-block;background:var(--tag);color:var(--on-tag);border-radius:6px;padding:1px 6px;font-size:11px;margin-left:4px}
+
+svg.graf{width:100%;height:auto;display:block}
+svg.graf text{fill:var(--muted);font-size:10px}
+svg.graf .eixo{stroke:var(--line-forte);stroke-width:1}
+svg.graf .bp{fill:var(--verde)}svg.graf .bn{fill:var(--coral)}svg.graf .bc{fill:var(--barra)}
+svg.graf .sel{stroke:var(--txt);stroke-width:2}
+svg.graf .rot{fill:var(--txt);font-size:11px;font-weight:700}
+svg.graf .alvo{fill:transparent}
+.info{font-size:13px;margin-top:8px;min-height:18px;color:var(--txt)}
+
+#toast{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto;background:var(--txt);color:var(--bg);padding:12px 14px;border-radius:12px;font-size:14px;z-index:30;box-shadow:0 4px 14px rgba(0,0,0,.25);pointer-events:none}
+.modal{position:fixed;inset:0;background:var(--veu);display:none;align-items:center;justify-content:center;z-index:40;padding:24px}
+.modal .box{background:var(--card);color:var(--txt);border-radius:14px;padding:20px;width:100%;max-width:360px;text-align:center}
+.modal h3{margin:4px 0 8px;font-size:18px}.modal p{font-size:14px;margin:0}
+#pin{max-width:360px;margin:12vh auto 0;padding:0 16px}
+#pin .card{text-align:center}
+#pin input{text-align:center;font-size:24px;letter-spacing:.3em}
+.vazio{color:var(--muted);font-size:14px;text-align:center;padding:16px 0}
+</style>
+</head>
+<body>
+
+<section id="pin" hidden>
+  <div class="card">
+    <h2 style="font-size:18px;margin-top:4px">Carro · Grand Livina</h2>
+    <p class="hint" style="margin-bottom:12px">Digite o PIN para entrar. Ele fica salvo neste aparelho.</p>
+    <label for="pin-in" style="text-align:left">PIN</label>
+    <input id="pin-in" type="password" inputmode="numeric" autocomplete="off" maxlength="12">
+    <button class="btn" type="button" id="pin-btn">Entrar</button>
+    <div class="msg" id="pin-msg" role="alert"></div>
+  </div>
+</section>
+
+<div id="app" hidden>
+<header>
+  <div class="topo"><h1>Carro · Grand Livina</h1><span id="sync" aria-live="polite"></span></div>
+  <div class="mes"><button type="button" id="mes-ant" aria-label="Mês anterior">‹</button><span id="mesTxt"></span><button type="button" id="mes-prox" aria-label="Próximo mês">›</button></div>
+  <nav>
+    <button type="button" class="on" data-v="pai"><b>★</b>Painel</button>
+    <button type="button" data-v="res"><b>◉</b>Resumo</button>
+    <button type="button" data-v="lan"><b>＋</b>Lançar</button>
+    <button type="button" data-v="dias"><b>▦</b>Dias</button>
+    <button type="button" data-v="ext"><b>☰</b>Extrato</button>
+  </nav>
+</header>
+<main>
+<section class="view on" id="v-pai">
+  <div class="card hero" id="p-hero"><div class="lbl" id="p-hero-l">Saldo do mês</div><div class="big" id="p-saldo">—</div><small id="p-saldo-s"></small></div>
+  <div class="grid2">
+    <div class="card"><div class="lbl">Custo por dia rodado</div><div class="val" id="p-cdia">—</div><div class="sub" id="p-cdia-s"></div></div>
+    <div class="card"><div class="lbl">Parcelas que faltam</div><div class="val" id="p-parc">—</div><div class="sub" id="p-parc-s"></div></div>
+  </div>
+  <div class="card"><h2>Saldo mês a mês</h2><div id="g-saldo"></div><div class="info" id="g-saldo-i">Toque numa barra para ver o valor.</div><div class="sub" id="p-acum"></div></div>
+  <div class="card"><h2>Custo por dia rodado</h2><div id="g-cdia"></div><div class="info" id="g-cdia-i">Toque numa barra para ver o valor.</div></div>
+  <div class="card" id="p-itens-c"><h2>Compras parceladas</h2><div id="p-itens"></div></div>
+  <button type="button" class="btn2" id="sair">Trocar PIN neste aparelho</button>
+</section>
+
+<section class="view" id="v-res">
+  <div class="card warn" id="semData" hidden></div>
+  <div class="card hero laranja"><div class="lbl">Cada pessoa paga</div><div class="big" id="pp">—</div><small id="ppd"></small></div>
+  <div class="grid2">
+    <div class="card"><div class="lbl">Receita caronas</div><div class="val" id="rec"></div></div>
+    <div class="card"><div class="lbl">Gasto real</div><div class="val" id="gas"></div></div>
+    <div class="card"><div class="lbl">Saldo</div><div class="val" id="sal"></div></div>
+    <div class="card"><div class="lbl">Parcelas em aberto</div><div class="val" id="abe"></div></div>
+  </div>
+  <div class="card"><h2>Previsto × real</h2><div id="bars"></div></div>
+</section>
+
+<section class="view" id="v-lan"><div class="card">
+  <label for="f-desc">Descrição <span class="req">*</span></label><input id="f-desc" placeholder="Ex.: Combustível" autocomplete="off">
+  <div class="row"><div><label for="f-cat">Categoria <span class="req">*</span></label><select id="f-cat"><option value="">Selecione</option><option>Combustível</option><option>Pedágio</option><option>Manutenção</option><option>Pai</option><option>Outros</option><option>Seguro</option><option>Parcela</option><option>Estacionamento</option></select></div>
+  <div><label for="f-val">Valor (R$) <span class="req">*</span></label><input id="f-val" inputmode="decimal" placeholder="0,00" autocomplete="off"></div></div>
+  <label>Pagamento <span class="req">*</span></label><div class="seg" id="f-pag"><button type="button" class="on">Cartão</button><button type="button">Pix/Débito</button></div>
+  <div class="row"><div><label for="f-data">Data <span class="req">*</span></label><input id="f-data" type="date"></div><div><label for="f-mes">Entra no mês <span class="req">*</span></label><input id="f-mes" type="month"></div></div>
+  <label>Parcelado?</label><div class="seg" id="f-par"><button type="button" class="on">Não</button><button type="button">Sim</button></div>
+  <div id="f-parc" hidden>
+    <div class="row"><div><label for="f-tot">Nº de parcelas <span class="req">*</span></label><input id="f-tot" type="number" min="2" inputmode="numeric" placeholder="Ex.: 10"></div>
+    <div><label for="f-ini">Começar da parcela</label><input id="f-ini" type="number" min="1" inputmode="numeric" placeholder="1"></div></div>
+    <label>O valor informado é <span class="req">*</span></label><div class="seg" id="f-tv"><button type="button" class="on">da parcela</button><button type="button">total da compra</button></div>
+    <p class="hint">"Começar da" serve para cadastrar algo já em andamento (ex.: está na 4ª de 10). Em branco = começa da 1ª.</p>
+  </div>
+  <div class="row"><div><label for="f-lit">Litros</label><input id="f-lit" inputmode="decimal" autocomplete="off"></div><div><label for="f-km">Km</label><input id="f-km" inputmode="numeric" autocomplete="off"></div></div>
+  <p class="hint"><span class="req">*</span> obrigatório</p>
+  <button type="button" class="btn" id="f-btn">Lançar</button><div class="msg" id="f-msg" role="alert"></div>
+</div></section>
+
+<section class="view" id="v-dias"><div class="card">
+  <h2 id="cnt"></h2><div class="cal" id="cal"></div>
+  <div class="leg"><span><i style="background:var(--eu)"></i>Eu</span><span><i style="background:var(--pai)"></i>Pai</span><span>toque: eu → pai → vazio</span></div>
+</div></section>
+
+<section class="view" id="v-ext"><div class="card"><h2 id="extT">Lançamentos</h2><div id="ext"></div></div></section>
+</main>
+</div>
+
+<div id="toast" role="status" aria-live="polite" hidden></div>
+<div class="modal" id="modal" role="dialog" aria-modal="true"><div class="box"><h3 id="m-tit"></h3><p id="m-txt"></p><button type="button" class="btn" id="m-ok">Ok</button></div></div>
+
+<script>
+'use strict';
+const API = 'https://script.google.com/macros/s/AKfycbxqZEcTeLuYfVMXWf693lLTcLNQzdwgV4B34D_HH7L-YEWCamFPx41grpICDzUiIGf_lw/exec';
+const $ = id => document.getElementById(id), p2 = n => String(n).padStart(2, '0');
+const R = v => 'R$ ' + Number(v || 0).toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const MES = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const MESC = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const nomeMes = ym => { const [y, m] = ym.split('-').map(Number); return MESC[m - 1] + '/' + y; };
+
+// ---------- armazenamento local (pode falhar em janela anônima) ----------
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
+  del(k) { try { localStorage.removeItem(k); } catch (e) {} }
+};
+
+// ---------- estado ----------
+const hoje = new Date();
+let Y = hoje.getFullYear(), M = hoje.getMonth() + 1;
+if (Y < 2026) { Y = 2026; M = 1; } if (Y > 2027) { Y = 2027; M = 12; }
+let PIN = store.get('carro_pin') || '';
+let D = null, P = null, jsonD = '', jsonP = '';
+let pendentes = 0, pendDias = 0, req = 0;
+const ym = () => Y + '-' + p2(M);
+
+// ---------- API ----------
+const ERROS = {
+  PIN_INVALIDO: 'PIN incorreto.',
+  BLOQUEADO: 'Muitas tentativas erradas. Tente de novo em 15 minutos.',
+  OCUPADO: 'A planilha está ocupada agora. Tente de novo.',
+  DADOS_INVALIDOS: 'Dados inválidos.',
+  FUNCAO_INVALIDA: 'Função não reconhecida pela planilha.',
+  JSON_INVALIDO: 'Pedido inválido.'
+};
+async function api(fn, ...args) {
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 25000);
+  let j;
+  try {
+    const res = await fetch(API, {
+      method: 'POST',
+      headers: {'Content-Type': 'text/plain;charset=utf-8'},
+      body: JSON.stringify({fn, pin: PIN, args}),
+      redirect: 'follow',
+      signal: ctl.signal
+    });
+    j = await res.json();
+  } catch (e) {
+    throw new Error(e.name === 'AbortError' ? 'A planilha não respondeu em 25 s. Confira a internet e tente de novo.' : 'Sem conexão com a planilha.');
+  } finally {
+    clearTimeout(t);
+  }
+  if (!j || !j.ok) {
+    const cod = j && j.erro || 'ERRO';
+    if (cod === 'PIN_INVALIDO' || cod === 'BLOQUEADO') telaPin(ERROS[cod]);
+    const er = new Error(ERROS[cod] || cod); er.codigo = cod; throw er;
+  }
+  return j.data;
+}
+
+// ---------- PIN ----------
+function telaPin(msg) {
+  PIN = ''; store.del('carro_pin');
+  $('app').hidden = true; $('pin').hidden = false;
+  $('pin-msg').textContent = msg || ''; $('pin-in').value = '';
+}
+async function entrar() {
+  const v = $('pin-in').value.trim();
+  if (!v) { $('pin-msg').textContent = 'Digite o PIN.'; return; }
+  const b = $('pin-btn'); b.disabled = true; b.textContent = 'Conferindo…'; $('pin-msg').textContent = '';
+  PIN = v;
+  try {
+    await api('verificarPin');
+    store.set('carro_pin', PIN);
+    $('pin').hidden = true; $('app').hidden = false;
+    carregar();
+  } catch (e) {
+    if (e.codigo !== 'PIN_INVALIDO' && e.codigo !== 'BLOQUEADO') $('pin-msg').textContent = e.message;
+  } finally {
+    b.disabled = false; b.textContent = 'Entrar';
+  }
+}
+
+// ---------- carga e atualização ----------
+function marcaSync(txt) { $('sync').textContent = txt; }
+function cacheLocal() { store.set('carro_cache', JSON.stringify({ym: ym(), D, P})); }
+async function carregar(silencioso) {
+  const meu = ++req, alvo = ym();
+  if (!silencioso) marcaSync('atualizando…');
+  try {
+    const [d, p] = await Promise.all([api('dadosMes', alvo), api('painel')]);
+    if (meu !== req || alvo !== ym()) return; // trocou de mês no meio
+    if (silencioso && (pendentes || pendDias)) return; // não atropela o que ainda está indo
+    const jd = JSON.stringify(d), jp = JSON.stringify(p);
+    if (jd !== jsonD || jp !== jsonP) { D = d; P = p; jsonD = jd; jsonP = jp; render(); cacheLocal(); }
+    marcaSync('atualizado ' + new Date().toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'}));
+  } catch (e) {
+    if (meu !== req) return;
+    marcaSync('sem conexão');
+    if (!silencioso && e.codigo !== 'PIN_INVALIDO' && e.codigo !== 'BLOQUEADO' && !D) aviso('Não carregou', e.message);
+  }
+}
+function mudaMes(n) {
+  M += n; if (M < 1) { M = 12; Y--; } if (M > 12) { M = 1; Y++; }
+  D = null; jsonD = ''; render(); carregar();
+}
+function ocupado() {
+  const a = document.activeElement;
+  if (a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)) return true;
+  if ($('v-lan').classList.contains('on')) return true;
+  if ($('modal').style.display === 'flex') return true;
+  return pendentes > 0 || pendDias > 0;
+}
+setInterval(() => { if (PIN && !document.hidden && !ocupado()) carregar(true); }, 30000);
+document.addEventListener('visibilitychange', () => { if (PIN && !document.hidden && !ocupado()) carregar(true); });
+
+// ---------- telas ----------
+function vai(v) {
+  document.querySelectorAll('.view').forEach(x => x.classList.remove('on'));
+  $('v-' + v).classList.add('on');
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  window.scrollTo(0, 0);
+}
+function render() {
+  $('mesTxt').textContent = MES[M - 1] + ' ' + Y;
+  $('mes-ant').disabled = Y === 2026 && M === 1; $('mes-prox').disabled = Y === 2027 && M === 12;
+  renderPainel(); renderResumo(); renderDias(); renderExtrato();
+}
+function semDados(el, txt) { $(el).innerHTML = '<div class="vazio">' + (txt || 'Carregando…') + '</div>'; }
+
+function renderPainel() {
+  const hero = $('p-hero');
+  $('p-hero-l').textContent = 'Saldo de ' + MES[M - 1] + ' (caronas − gastos)';
+  if (!D) { $('p-saldo').textContent = '—'; $('p-saldo-s').textContent = 'Carregando…'; hero.className = 'card hero laranja'; }
+  else {
+    hero.className = 'card hero ' + (D.saldo < 0 ? 'coral' : 'verde');
+    $('p-saldo').textContent = R(D.saldo);
+    $('p-saldo-s').textContent = 'Caronas ' + R(D.receita) + ' − gastos ' + R(D.gasto);
+    $('p-cdia').textContent = D.dias ? R(D.gasto / D.dias) : '—';
+    $('p-cdia-s').textContent = D.dias ? D.dias + ' dias rodados' : 'nenhum dia marcado';
+  }
+  if (!P) { $('p-parc').textContent = '—'; semDados('g-saldo'); semDados('g-cdia'); semDados('p-itens'); return; }
+  $('p-parc').textContent = P.parcelas.qtd;
+  $('p-parc-s').textContent = P.parcelas.qtd ? R(P.parcelas.valor) + ' a pagar' : 'nada a pagar';
+  const s = P.serie;
+  grafico('g-saldo', s.map(x => ({ym: x.ym, v: x.saldo, txt: nomeMes(x.ym) + ': caronas ' + R(x.receita) + ' − gastos ' + R(x.gasto) + ' = <b>' + R(x.saldo) + '</b>'})), true);
+  grafico('g-cdia', s.map(x => ({ym: x.ym, v: x.custoDia || 0, txt: nomeMes(x.ym) + ': <b>' + (x.custoDia ? R(x.custoDia) + '</b> por dia (' + x.dias + ' dias)' : '</b>sem dias rodados')})), false);
+  const acum = s.filter(x => x.ym.slice(0, 4) === String(Y)).reduce((a, x) => a + x.saldo, 0);
+  const pos = s.filter(x => x.saldo >= 0 && x.receita > 0).length;
+  $('p-acum').innerHTML = 'Saldo acumulado em ' + Y + ': <b class="' + (acum < 0 ? 'neg' : 'pos') + '">' + R(acum) + '</b> · ' + pos + ' de ' + s.length + ' meses no positivo';
+  $('p-itens').innerHTML = P.parcelas.itens.length ? P.parcelas.itens.map(i =>
+    '<div class="it"><div><div class="d1">' + esc(i.desc) + '</div><div class="d2">faltam ' + i.faltam + (i.total ? ' de ' + i.total : '') + ' · até ' + nomeMes(i.fim) + '</div></div><div class="v">' + R(i.valor) + '</div></div>').join('')
+    : '<div class="vazio">Nenhuma parcela futura. 🎉</div>';
+}
+
+// gráfico de barras em SVG puro; toque mostra o valor
+function grafico(id, dados, sinal) {
+  const W = 340, H = 150, top = 18, base = 22, n = dados.length || 1, lw = W / n;
+  const vals = dados.map(d => d.v), max = Math.max(0, ...vals), min = sinal ? Math.min(0, ...vals) : 0;
+  const esp = (max - min) || 1, y = v => top + (max - v) / esp * (H - top - base), y0 = y(0);
+  let g = '<svg class="graf" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Gráfico mês a mês">';
+  g += '<line class="eixo" x1="0" x2="' + W + '" y1="' + y0 + '" y2="' + y0 + '"/>';
+  dados.forEach((d, i) => {
+    const x = i * lw, bw = Math.max(6, lw * 0.62), bx = x + (lw - bw) / 2, yy = Math.min(y(d.v), y0), h = Math.max(1, Math.abs(y(d.v) - y0));
+    const cls = sinal ? (d.v < 0 ? 'bn' : 'bp') : 'bc', atual = d.ym === ym();
+    g += '<rect class="' + cls + (atual ? ' sel' : '') + '" x="' + bx.toFixed(1) + '" y="' + yy.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="2"/>';
+    g += '<text x="' + (x + lw / 2).toFixed(1) + '" y="' + (H - 6) + '" text-anchor="middle">' + MESC[Number(d.ym.slice(5)) - 1][0].toUpperCase() + '</text>';
+    g += '<rect class="alvo" data-i="' + i + '" x="' + x.toFixed(1) + '" y="0" width="' + lw.toFixed(1) + '" height="' + H + '"/>';
+  });
+  g += '<text class="rot" id="' + id + '-rot" x="0" y="12" text-anchor="middle"></text></svg>';
+  const el = $(id); el.innerHTML = g;
+  el.querySelector('svg').onclick = ev => {
+    const a = ev.target.closest('.alvo'); if (!a) return;
+    const i = Number(a.dataset.i), d = dados[i], rot = $(id + '-rot');
+    rot.setAttribute('x', Math.min(W - 30, Math.max(30, i * lw + lw / 2)));
+    rot.textContent = R(d.v).replace('R$ ', '');
+    $(id + '-i').innerHTML = d.txt;
+  };
+}
+
+function renderResumo() {
+  if (!D) { ['pp', 'rec', 'gas', 'sal', 'abe'].forEach(k => $(k).textContent = '—'); $('ppd').textContent = ''; semDados('bars'); $('semData').hidden = true; return; }
+  const sd = $('semData');
+  if (D.semData && D.semData.length) { sd.hidden = false; sd.innerHTML = '⚠️ <b>' + D.semData.length + ' lançamento(s) na planilha sem data</b> (linha ' + D.semData.join(', ') + '). Eles não entram em nenhum mês: abra a aba Lançamentos e preencha a Data.'; }
+  else sd.hidden = true;
+  $('pp').textContent = R(D.porPessoa);
+  $('ppd').textContent = D.meus + ' dias meus × ' + R(D.vMeu) + ' + ' + D.pai + ' do pai × ' + R(D.vPai) + ' · ' + D.pessoas + ' pessoas = ' + R(D.receita);
+  $('rec').textContent = R(D.receita); $('gas').textContent = R(D.gasto);
+  $('sal').textContent = R(D.saldo); $('sal').className = 'val ' + (D.saldo < 0 ? 'neg' : 'pos');
+  $('abe').textContent = R(D.aberto);
+  $('bars').innerHTML = D.cats.map(c => {
+    const pct = c.prev > 0 ? Math.min(100, c.real / c.prev * 100) : (c.real > 0 ? 100 : 0), over = c.real > c.prev;
+    return '<div class="bar"><div class="t"><span>' + esc(c.nome) + '</span><span><b' + (over ? ' class="neg"' : '') + '>' + R(c.real) + '</b> / ' + R(c.prev) + '</span></div><div class="tr"><div class="fl' + (over ? ' over' : '') + '" style="width:' + pct + '%"></div></div></div>';
+  }).join('');
+}
+
+function renderDias() {
+  if (!D) { $('cnt').textContent = ''; semDados('cal'); return; }
+  $('cnt').textContent = 'Eu ' + D.meus + ' · Pai ' + D.pai + ' · Total ' + D.dias + ' dias';
+  if (!D.calendario) { $('cal').innerHTML = '<p class="vazio" style="grid-column:1/-1">O calendário diário vai de nov/2026 a dez/2027.</p>'; return; }
+  let h = 'DSTQQSS'.split('').map(x => '<div class="h">' + x + '</div>').join('');
+  const f = new Date(Y, M - 1, 1).getDay(), n = new Date(Y, M, 0).getDate();
+  for (let i = 0; i < f; i++) h += '<div class="d x"></div>';
+  for (let d = 1; d <= n; d++) {
+    const w = (f + d - 1) % 7, mk = D.marcas[d] || '';
+    h += '<button type="button" class="d ' + (w === 0 || w === 6 ? 'we ' : '') + mk + '" data-d="' + d + '" aria-label="Dia ' + d + (mk ? (mk === 'E' ? ', eu' : ', pai') : '') + '">' + d + '<small>' + (mk === 'E' ? 'Eu' : mk === 'P' ? 'Pai' : '') + '</small></button>';
+  }
+  $('cal').innerHTML = h;
+}
+function tapDia(d) {
+  if (!D) return;
+  const atual = D.marcas[d] || '', nv = atual === '' ? 'E' : atual === 'E' ? 'P' : '';
+  const conta = (v, s) => { if (v === 'E') D.meus += s; if (v === 'P') D.pai += s; };
+  D.marcas[d] = nv; conta(atual, -1); conta(nv, 1); D.dias = D.meus + D.pai; renderDias();
+  pendDias++;
+  const mesEnv = ym();
+  api('marcarDia', mesEnv, d, nv).then(r => {
+    pendDias--;
+    if (!pendDias && mesEnv === ym()) { D = r; jsonD = JSON.stringify(r); render(); cacheLocal(); }
+  }).catch(e => {
+    pendDias--;
+    if (mesEnv === ym() && D) { D.marcas[d] = atual; conta(nv, -1); conta(atual, 1); D.dias = D.meus + D.pai; renderDias(); }
+    aviso('Não marcou o dia ' + d, e.message);
+  });
+}
+
+function renderExtrato() {
+  if (!D) { $('extT').textContent = 'Lançamentos'; semDados('ext'); return; }
+  $('extT').textContent = 'Lançamentos · ' + R(D.gasto);
+  $('ext').innerHTML = D.lanc.length ? D.lanc.map(l =>
+    '<div class="it' + (l.pend ? ' pend' : '') + '"><div><div class="d1">' + esc(l.desc) + (l.parc ? '<span class="tag">' + esc(l.parc) + '</span>' : '') + (l.pend ? '<span class="tag">enviando…</span>' : '') + '</div><div class="d2">' + esc(l.data) + ' · ' + esc(l.cat) + '</div></div><div class="v">' + R(l.valor) + '</div></div>').join('')
+    : '<div class="vazio">Nada lançado neste mês.</div>';
+}
+
+// ---------- formulário ----------
+function seg(b) { [...b.parentNode.children].forEach(x => x.classList.remove('on')); b.classList.add('on'); }
+const segV = id => document.querySelector('#' + id + ' .on').textContent;
+function parc() { $('f-parc').hidden = segV('f-par') !== 'Sim'; }
+function auto() { if ($('f-mes').dataset.m) return; const [y, m] = $('f-data').value.split('-').map(Number); if (!y) return; $('f-mes').value = y + '-' + p2(m); }
+function numC(v) {
+  let s = String(v || '').replace(/[^\d,.\-]/g, '');
+  const c = s.lastIndexOf(','), p = s.lastIndexOf('.');
+  if (c > -1 && p > -1) s = c > p ? s.replace(/\./g, '').replace(',', '.') : s.replace(/,/g, '');
+  else if (c > -1) s = s.replace(',', '.');
+  else if (p > -1 && /^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, '');
+  return s === '' ? NaN : Number(s);
+}
+function formHoje() {
+  const t = new Date(); $('f-data').value = t.getFullYear() + '-' + p2(t.getMonth() + 1) + '-' + p2(t.getDate());
+  delete $('f-mes').dataset.m; auto();
+}
+function limpaForm() {
+  ['f-desc', 'f-val', 'f-lit', 'f-km', 'f-tot', 'f-ini'].forEach(i => $(i).value = ''); $('f-cat').value = '';
+  seg(document.querySelector('#f-par button')); seg(document.querySelector('#f-tv button')); parc(); formHoje();
+}
+function preencheForm(f) {
+  $('f-desc').value = f.descricao; $('f-cat').value = f.categoria; $('f-val').value = f.valor; $('f-data').value = f.data;
+  $('f-mes').value = f.primeira; $('f-mes').dataset.m = 1; $('f-lit').value = f.litros; $('f-km').value = f.km;
+  [...$('f-pag').children].forEach(b => b.classList.toggle('on', b.textContent === f.pagamento));
+  const par = Number(f.total) > 1;
+  seg($('f-par').children[par ? 1 : 0]); parc();
+  if (par) { $('f-tot').value = f.total; $('f-ini').value = f.inicial > 1 ? f.inicial : ''; seg($('f-tv').children[f.tipoValor === 'total' ? 1 : 0]); }
+}
+function lancar() {
+  const m = $('f-msg'), par = segV('f-par') === 'Sim';
+  document.querySelectorAll('#v-lan .err').forEach(x => x.classList.remove('err'));
+  const val = numC($('f-val').value), falta = [];
+  const chk = (id, nome, ok) => { if (!ok) { falta.push(nome); $(id).classList.add('err'); } };
+  chk('f-desc', 'Descrição', $('f-desc').value.trim());
+  chk('f-cat', 'Categoria', $('f-cat').value);
+  chk('f-val', 'Valor', val > 0);
+  chk('f-data', 'Data', $('f-data').value);
+  chk('f-mes', 'Entra no mês', $('f-mes').value);
+  let t = 1, i = 1;
+  if (par) {
+    t = Number($('f-tot').value); i = Number($('f-ini').value || 1);
+    chk('f-tot', 'Nº de parcelas (mínimo 2)', t >= 2);
+    if (t >= 2 && (i < 1 || i > t)) { falta.push('Começar da parcela (entre 1 e ' + t + ')'); $('f-ini').classList.add('err'); }
+  }
+  if (falta.length) { m.innerHTML = 'Preencha: <b>' + falta.map(esc).join(', ') + '</b>'; const e = document.querySelector('#v-lan .err'); if (e) e.focus(); return; }
+  m.textContent = '';
+  const tipo = par && segV('f-tv') === 'total da compra' ? 'total' : 'parcela';
+  const dados = {descricao: $('f-desc').value.trim(), categoria: $('f-cat').value, pagamento: segV('f-pag'), data: $('f-data').value,
+    valor: $('f-val').value, tipoValor: tipo, total: par ? t : 1, inicial: par ? i : 1, primeira: $('f-mes').value, litros: $('f-lit').value, km: $('f-km').value};
+
+  // salvar otimista: aparece na hora, o envio segue em segundo plano
+  const vParc = Math.round((tipo === 'total' ? val / t : val) * 100) / 100;
+  const tmp = {id: 'tmp' + Date.now(), data: dados.data.split('-').reverse().join('/'), cat: dados.categoria, desc: dados.descricao, valor: vParc, parc: par ? i + '/' + t : '', pend: true};
+  const noMes = dados.primeira === ym() && D;
+  const catNome = /Combustível|Pedágio/.test(dados.categoria) ? 'Combustível + pedágio' : dados.categoria;
+  const mexe = s => { if (!D) return; D.gasto += s * vParc; D.saldo -= s * vParc; const c = D.cats.find(x => x.nome === catNome); if (c) c.real += s * vParc; };
+  if (noMes) { D.lanc.unshift(tmp); mexe(1); render(); }
+  pendentes++;
+  limpaForm(); $('f-desc').blur(); $('f-val').blur();
+  toast('Lançado: ' + dados.descricao + ' · ' + R(vParc) + '. Enviando para a planilha…');
+  const mesEnv = ym();
+  api('lancar', dados).then(r => {
+    pendentes--;
+    if (mesEnv === ym() && D) {
+      if (r.ym === ym()) { D = r.dados; jsonD = JSON.stringify(D); }
+      else { const k = D.lanc.findIndex(x => x.id === tmp.id); if (k > -1) { D.lanc.splice(k, 1); mexe(-1); } }
+      render(); cacheLocal();
+    }
+    toast('✓ Gravado na planilha. Entrou em ' + MES[Number(r.ym.slice(5)) - 1] + '/' + r.ym.slice(0, 4) + (r.parcelas > 1 ? ' (' + r.parcelas + ' parcelas)' : '') + '.');
+    jsonP = ''; if (!pendentes) carregar(true);
+  }).catch(e => {
+    pendentes--; $('toast').hidden = true;
+    if (mesEnv === ym() && D) { const k = D.lanc.findIndex(x => x.id === tmp.id); if (k > -1) { D.lanc.splice(k, 1); mexe(-1); render(); } }
+    preencheForm(dados); vai('lan');
+    aviso('Não gravou', e.message + ' Os dados voltaram para o formulário. Toque em Lançar de novo.');
+  });
+}
+
+// ---------- avisos ----------
+let tT;
+function toast(t) { const el = $('toast'); el.textContent = t; el.hidden = false; clearTimeout(tT); tT = setTimeout(() => el.hidden = true, 4000); }
+function aviso(tit, txt) { $('m-tit').textContent = tit; $('m-txt').textContent = txt; $('modal').style.display = 'flex'; $('m-ok').focus(); }
+
+// ---------- ligações ----------
+$('pin-btn').onclick = entrar;
+$('pin-in').onkeydown = e => { if (e.key === 'Enter') entrar(); };
+$('mes-ant').onclick = () => mudaMes(-1); $('mes-prox').onclick = () => mudaMes(1);
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => vai(b.dataset.v));
+document.querySelectorAll('.seg button').forEach(b => b.onclick = () => { seg(b); if (b.parentNode.id === 'f-par') parc(); });
+$('f-data').onchange = auto; $('f-mes').oninput = () => $('f-mes').dataset.m = 1;
+$('f-btn').onclick = lancar;
+$('cal').onclick = e => { const b = e.target.closest('[data-d]'); if (b) tapDia(Number(b.dataset.d)); };
+$('m-ok').onclick = () => { $('modal').style.display = 'none'; };
+$('sair').onclick = () => telaPin('Digite o PIN de novo.');
+
+// ---------- início: mostra o último dado salvo na hora e atualiza em seguida ----------
+formHoje();
+if (PIN) {
+  $('app').hidden = false;
+  try { const c = JSON.parse(store.get('carro_cache') || 'null'); if (c && c.ym === ym()) { D = c.D; P = c.P; } } catch (e) {}
+  render(); carregar();
+} else {
+  $('pin').hidden = false;
+}
+</script>
+</body>
+</html>
